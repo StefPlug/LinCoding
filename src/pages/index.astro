@@ -1,0 +1,22 @@
+---
+import { url } from '../lib/i18n';
+import '../styles/site.css';
+---
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>LinCoding · Linux &amp; DevOps</title>
+  </head>
+  <body>
+    <main class="wrap chooser">
+      <div>
+        <p class="overline">Linux &amp; DevOps</p>
+        <h1>LinCoding</h1>
+        <a class="key" href={url('ru')} hreflang="ru" lang="ru">Русский →</a>
+        <a class="key" href={url('en')} hreflang="en" lang="en">English →</a>
+      </div>
+    </main>
+  </body>
+</html>

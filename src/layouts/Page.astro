@@ -1,0 +1,47 @@
+---
+import { type Lang, ui, url } from '../lib/i18n';
+import '../styles/site.css';
+
+interface Props {
+  lang: Lang;
+  title: string;
+  description: string;
+  path?: string;
+  translated?: boolean;
+}
+
+const { lang, title, description, path = '', translated = true } = Astro.props;
+const t = ui[lang];
+const other = lang === 'ru' ? 'en' : 'ru';
+---
+<!doctype html>
+<html lang={lang}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="description" content={description} />
+    <title>{title} · LinCoding</title>
+  </head>
+  <body>
+    <a class="skip" href="#content">{t.skip}</a>
+    <header class="masthead">
+      <div class="wrap bar">
+        <a class="brand" href={url(lang)}><span aria-hidden="true">›_</span> LinCoding</a>
+        <nav aria-label={t.navigation}>
+          <a href={url(lang)} aria-current={!path ? 'page' : undefined}>{t.home}</a>
+          <a href={url(lang, 'lessons/')} aria-current={path === 'lessons/' ? 'page' : path ? 'location' : undefined}>{t.catalogue}</a>
+        </nav>
+        <div class="language">
+          <span>{lang.toUpperCase()}</span>
+          {translated && (
+            <a href={url(other, path)} lang={other} hreflang={other}>{other.toUpperCase()}</a>
+          )}
+        </div>
+      </div>
+    </header>
+    <main class="wrap" id="content">
+      {!translated && <p class="notice">{t.noTranslation}</p>}
+      <slot />
+    </main>
+  </body>
+</html>

@@ -1,0 +1,32 @@
+---
+import Page from '../../layouts/Page.astro';
+import LessonList from '../../components/LessonList.astro';
+import { type Lang, localePaths, ui, url } from '../../lib/i18n';
+import { lessonsIn } from '../../lib/lessons';
+
+export function getStaticPaths() {
+  return localePaths();
+}
+
+const lang = Astro.params.lang as Lang;
+const t = ui[lang];
+const lessons = await lessonsIn(lang);
+---
+<Page lang={lang} title={t.headline} description={t.summary}>
+  <section class="intro">
+    <div>
+      <p class="overline">{t.intro}</p>
+      <h1>{t.headline}</h1>
+      <p class="lead">{t.summary}</p>
+      <a class="key" href={url(lang, 'lessons/')}>{t.browse} <span aria-hidden="true">→</span></a>
+    </div>
+    <figure class="sample">
+      <figcaption>{t.example} <span>bash</span></figcaption>
+      <pre><code><span>student@lab:~$</span> cd /var/log{'\n'}<span>student@lab:/var/log$</span> ls{'\n'}auth.log   boot.log   syslog</code></pre>
+    </figure>
+  </section>
+  <section>
+    <h2>{t.catalogue}</h2>
+    <LessonList lang={lang} lessons={lessons.slice(0, 3)} />
+  </section>
+</Page>

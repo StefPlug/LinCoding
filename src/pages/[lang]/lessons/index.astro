@@ -1,0 +1,19 @@
+---
+import Page from '../../../layouts/Page.astro';
+import LessonList from '../../../components/LessonList.astro';
+import { type Lang, localePaths, ui } from '../../../lib/i18n';
+import { lessonsIn } from '../../../lib/lessons';
+
+export function getStaticPaths() {
+  return localePaths();
+}
+
+const lang = Astro.params.lang as Lang;
+const t = ui[lang];
+const lessons = await lessonsIn(lang);
+---
+<Page lang={lang} title={t.catalogue} description={t.summary} path="lessons/">
+  <p class="overline">{t.intro}</p>
+  <h1>{t.all}</h1>
+  <LessonList lang={lang} lessons={lessons} />
+</Page>

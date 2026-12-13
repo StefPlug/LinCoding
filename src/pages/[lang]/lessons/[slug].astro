@@ -1,0 +1,42 @@
+---
+import { render } from 'astro:content';
+import Page from '../../../layouts/Page.astro';
+import { ui, url } from '../../../lib/i18n';
+import { allLessons, type Lesson } from '../../../lib/lessons';
+
+export async function getStaticPaths() {
+  const lessons = await allLessons();
+  const translations = new Set(lessons.map(({ data }) => `${data.lang}/${data.slug}`));
+  return lessons.map(lesson => {
+    const { lang, slug } = lesson.data;
+    const translated = translations.has(`${lang === 'ru' ? 'en' : 'ru'}/${slug}`);
+    return { params: { lang, slug }, props: { lesson, translated } };
+  });
+}
+
+interface Props {
+  lesson: Lesson;
+  translated: boolean;
+}
+
+const { lesson, translated } = Astro.props;
+const { lang, slug, title, category, description } = lesson.data;
+const t = ui[lang];
+const { Content, headings } = await render(lesson);
+const sections = headings.filter(heading => heading.depth === 2);
+---
+<Page lang={lang} title={title} description={description} path={`lessons/${slug}/`} translated={translated}>
+  <article class="article">
+    <p class="overline"><a href={url(lang, 'lessons/')}>{t.catalogue}</a> / {category}</p>
+    <h1>{title}</h1>
+    <p class="lead">{description}</p>
+    {sections.length > 0 && (
+      <nav class="contents" aria-label={t.contents}>
+        <strong>{t.contents}</strong>
+        {sections.map(({ slug: id, text }) => <a href={`#${id}`}>{text}</a>)}
+      </nav>
+    )}
+    <div class="prose"><Content /></div>
+    <a class="back" href={url(lang, 'lessons/')}>← {t.back}</a>
+  </article>
+</Page>

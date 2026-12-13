@@ -1,0 +1,25 @@
+---
+import type { Lesson } from '../lib/lessons';
+import { type Lang, ui, url } from '../lib/i18n';
+
+interface Props {
+  lessons: Lesson[];
+  lang: Lang;
+}
+const { lessons, lang } = Astro.props;
+const t = ui[lang];
+---
+{lessons.length === 0 ? <p>{t.empty}</p> : (
+  <ul class="lesson-list">
+    {lessons.map(({ data }) => (
+      <li>
+        <a href={url(lang, `lessons/${data.slug}/`)}>
+          <span class="overline">{data.category}</span>
+          <strong>{data.title}</strong>
+          <span class="lesson-action">{t.open} <span aria-hidden="true">→</span></span>
+          <span class="summary">{data.description}</span>
+        </a>
+      </li>
+    ))}
+  </ul>
+)}
